@@ -1,0 +1,47 @@
+# Many Skins, One Skeleton
+
+Entry for *Small Brain, Big Reasoning* (Innov-AI-tion 2027). Base model: Qwen3-1.7B (1.72B parameters, Apache-2.0).
+
+**Idea.** The kit's own fine-tune scores below the untrained model because it learns the wording of the 8 public families and
+loses skill on unseen ones. We train on the logic under the wording, and we choose the final model on puzzle types it never saw.
+
+1. **Skeleton and skins.** A generator fixes a logical skeleton with exactly one answer and writes it as two different stories.
+2. **Pass rate decides.** The untrained model tries each skeleton 8 times across its skins. Always right: dropped. Sometimes right:
+   its own shortest right solution is kept. Never right: a verified solution from Qwen3-4B, or the official one if there is one.
+3. **Stranger gate.** 10 puzzle types and difficulty 7 are never trained on. They, not the public dev set, choose the
+   strength of the fine-tune (0, 0.5 or 1 times the LoRA update). Four more types are scored once, at the very end.
+
+## Reproduce (Kaggle, T4 x2, internet on)
+1. `python make_upload.py`, then upload `upload/small-brain-code.zip` as a **private** Kaggle dataset named `small-brain-code`.
+2. Import `kaggle.ipynb`, attach the dataset, set `STAGE` and use *Save & Run All*. Stages: `baseline`, `full`, `ablate`.
+3. `full` leaves the final model in `weights/base` and the required logs in `logs/`. Its hash is in `logs/final_weights.json`.
+
+An interrupted run continues when its output is attached to the next one. Sampling on GPUs is not bit-exact, so the attempts and
+the training file (`runs/`) are published with the weights; training from `runs/sft.jsonl` repeats the last step.
+
+## Inference
+`python solve.py --input test_inputs.jsonl --output-dir out/ --weights-dir weights/`
+
+One prompt for every puzzle and no code that reads the puzzle. A greedy answer for all puzzles is saved first. Then up to 6 more
+samples are drawn until one answer has 3 votes, and no round starts that could end after 80 minutes. If vLLM fails, transformers is used.
+
+## Files
+| File | Purpose |
+|---|---|
+| `gen_core.py`, `gen_public.py`, `gen_other.py` | puzzle generators and the constraint solver that proves answers unique |
+| `build_data.py` | writes `data/` (training puzzles, gate, audit) |
+| `sample.py`, `pick.py` | attempts, and selection by pass rate |
+| `train_sft.py`, `merge.py` | LoRA training (adapted from the starter kit), merge at a chosen strength |
+| `solve.py` | submission script |
+| `run.py`, `kaggle.ipynb`, `make_upload.py` | the whole pipeline |
+| `test_gen.py`, `test_pipeline.py` | self-checks |
+
+## Data and models used
+- Starter-kit data (1,600 training puzzles; 400 dev puzzles for the gate).
+- Our generators: 8 public families at difficulty 4-6, plus 21 other types.
+- [Reasoning Gym](https://github.com/open-thought/reasoning-gym) 0.1.25, Apache-2.0: 11 types.
+- Qwen3-1.7B (student) and Qwen3-4B (teacher), both Apache-2.0, revisions pinned in `run.py`.
+
+## Checks
+The family-relation engine reproduces all 4,191 statement-style blood-relation answers in the official training set. The
+constraint solver agrees with brute force on 60 random puzzles. Run `python test_gen.py blood` to repeat both.
