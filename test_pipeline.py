@@ -19,6 +19,12 @@ def unit():
     for t in ("ANSWER: 3 km", "Answer - x\nanswer: Tue", "ANSWER: ANSWER: 4", "a\nANSWER:\nRohan\n"):
         assert extract_answer(t) == official(t), t
 
+    argv, sys.argv = sys.argv, ["pick.py"]
+    from pick import clean
+    sys.argv = argv
+    assert clean("work\n\n### Final Answer:\n**ANSWER: 5**") == clean("work\nANSWER: 5") == clean("work\n---\n**Answer:** 5\n") == "work\n\nANSWER: 5"
+    assert clean("ANSWER: 5\nmore work") == clean("") == ""
+
     # selection: mastered, partly solved, rescued by teacher, rescued by official solution, unsolved
     os.makedirs("runs/unit", exist_ok=True)
     body = "Reasoning step that is long enough to count as real working for this check. " * 2
@@ -39,7 +45,7 @@ def unit():
     print(subprocess.run(cmd, check=True, capture_output=True, text=True).stdout)
     src = {(r["family"], r["source"]) for r in map(json.loads, open("runs/unit/sft.jsonl", encoding="utf-8"))}
     assert src == {("b", "student"), ("c", "teacher"), ("d", "official")}, src
-    assert open("runs/unit/need.txt").read().split() == ["2-0", "2-1", "3-0", "3-1", "4-0", "4-1"]
+    assert open("runs/unit/need.txt").read().split() == ["2-0", "2-1", "4-0", "4-1"]   # "d" has a worked solution
     print("unit checks passed")
 
 

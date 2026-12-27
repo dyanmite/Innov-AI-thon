@@ -7,17 +7,19 @@ loses skill on unseen ones. We train on the logic under the wording, and we choo
 
 1. **Skeleton and skins.** A generator fixes a logical skeleton with exactly one answer and writes it as two different stories.
 2. **Pass rate decides.** The untrained model tries each skeleton 8 times across its skins. Always right: dropped. Sometimes right:
-   its own shortest right solution is kept. Never right: a verified solution from Qwen3-4B, or the official one if there is one.
+   its own shortest right solution is kept (only the answer line is tidied). Never right: a verified solution from Qwen3-4B, or the official one if there is one.
 3. **Stranger gate.** 10 puzzle types and difficulty 7 are never trained on. They, not the public dev set, choose the
    strength of the fine-tune (0, 0.5 or 1 times the LoRA update). Four more types are scored once, at the very end.
 
 ## Reproduce (Kaggle, T4 x2, internet on)
 1. `python make_upload.py`, then upload `upload/small-brain-code.zip` as a **private** Kaggle dataset named `small-brain-code`.
 2. Import `kaggle.ipynb`, attach the dataset, set `STAGE` and use *Save & Run All*. Stages: `baseline`, `full`, `ablate`.
+   The attempts are already in `data/attempts-*.jsonl`, so `full` starts with the selection. To make them again, delete those files;
+   ours were sampled in 3.1 hours on one Colab GPU with `colab.ipynb`. The model itself is trained on Kaggle.
 3. `full` leaves the final model in `weights/base` and the required logs in `logs/`. Its hash is in `logs/final_weights.json`.
 
-An interrupted run continues when its output is attached to the next one. Sampling on GPUs is not bit-exact, so the attempts and
-the training file (`runs/`) are published with the weights; training from `runs/sft.jsonl` repeats the last step.
+An interrupted run continues when its output is attached to the next one. Sampling on GPUs is not bit-exact, so all 51,192
+student and 5,168 teacher attempts are published in `data/`; `pick.py` turns them into the same training file every time.
 
 ## Inference
 `python solve.py --input test_inputs.jsonl --output-dir out/ --weights-dir weights/`
@@ -33,7 +35,7 @@ samples are drawn until one answer has 3 votes, and no round starts that could e
 | `sample.py`, `pick.py` | attempts, and selection by pass rate |
 | `train_sft.py`, `merge.py` | LoRA training (adapted from the starter kit), merge at a chosen strength |
 | `solve.py` | submission script |
-| `run.py`, `kaggle.ipynb`, `make_upload.py` | the whole pipeline |
+| `run.py`, `kaggle.ipynb`, `colab.ipynb`, `make_upload.py` | the whole pipeline |
 | `test_gen.py`, `test_pipeline.py` | self-checks |
 
 ## Data and models used

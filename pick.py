@@ -1,7 +1,7 @@
 """Turn attempts into fine-tuning data by the pass rate of each skeleton over its skins.
 
 all attempts right  -> already mastered, dropped
-some right          -> the shortest right solution of each skin, in the student's own words
+some right          -> the shortest right solution of each skin, in the student's own words (only the answer line is tidied)
 none right          -> a right solution by the teacher model, else the official solution (public puzzles only)
 
 python pick.py --student runs/student*.jsonl [--teacher runs/teacher*.jsonl] --kit KIT --out runs/sft.jsonl --need runs/need.txt
@@ -14,11 +14,11 @@ import random
 import re
 import sys
 
-from solve import extract_answer   # ours, imported before the kit (which has its own solve.py) joins the path
+from solve import ANSWER_RE, NESTED_RE, extract_answer   # ours, imported before the kit (which has its own solve.py) joins the path
 
 MAX_TOKENS = 700                  # leaves room under the 1,024-token limit for harder puzzles
 MIN_PASS = {"syllogism": 4, "knights": 3, "culprit": 3, "dice": 3}    # few possible answers: guard against lucky guesses
-CAP = 0.05                        # no puzzle type may exceed this share, so the 8 public families stay near 40%
+CAP = 0.07                        # no puzzle type may exceed this share, so the 8 public families stay below half
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--puzzles", default="data/train_puzzles.jsonl")
@@ -35,11 +35,23 @@ def right(p, s, score):
     return score.normalize_answer(extract_answer(s["text"]), p["answer_type"]) == score.normalize_answer(p["answer"], p["answer_type"])
 
 
+def clean(t):
+    """End the text with one plain 'ANSWER: x' line: drops bold marks around it and a 'Final Answer' heading above it."""
+    *body, last = t.strip().splitlines() or [""]
+    m = NESTED_RE.fullmatch(last)
+    if not m:
+        return ""
+    while body and re.fullmatch(r"[*_`#\s-]*((the\s+)?(final\s+)?answer)?[*_`\s:-]*", body[-1], re.I):
+        body.pop()
+    return "\n".join(body) + "\n\nANSWER: " + m[1].strip(" *_`")
+
+
 def usable(p, s, score):
-    """Right, finished, short enough, and a clean single ANSWER line at the very end after some reasoning."""
-    t = s["text"].strip()
-    return (s["stop"] and s["n_tokens"] <= MAX_TOKENS and len(re.findall(r"ANSWER", t, re.I)) == 1 and "<think>" not in t
-            and t.splitlines()[-1].startswith("ANSWER:") and len(t) - len(t.splitlines()[-1]) >= 60 and right(p, s, score))
+    """The tidied text if it is right, finished, short enough and has a single ANSWER line after some reasoning, else ''."""
+    t = clean(s["text"])
+    ok = (s["stop"] and s["n_tokens"] <= MAX_TOKENS and len(ANSWER_RE.findall(t)) == 1 and "<think>" not in t
+          and t.rfind("ANSWER:") >= 60 and "*" not in t.splitlines()[-1] and right(p, {"text": t}, score))
+    return t if ok else ""
 
 
 def capped(rows, share):
@@ -60,6 +72,7 @@ def main():
     load = lambda files: {r["id"]: r["samples"] for f in files for r in map(json.loads, open(f, encoding="utf-8"))}  # noqa: E731
     puz = [json.loads(x) for x in open(a.puzzles, encoding="utf-8")]
     student, teacher = load(a.student), load(a.teacher)
+    taught = {p["family"] for p in puz if p.get("solution")}     # these have worked solutions, no teacher needed
     groups = collections.defaultdict(list)
     for p in puz:
         if p["id"] in student:
@@ -90,13 +103,13 @@ def main():
                 good = [s for s in student[p["id"]] if usable(p, s, score)]
                 if good:
                     s = rng.choice(good) if a.mode == "noselect" else min(good, key=lambda s: s["n_tokens"])
-                    found.append({**p, "response": s["text"].strip(), "source": "student"})
+                    found.append({**p, "response": usable(p, s, score), "source": "student"})
         if ok == 0:
-            need += [p["id"] for p in ps]
+            need += [p["id"] for p in ps if fam not in taught]
             for p in ps:
                 good = [s for s in teacher.get(p["id"], []) if usable(p, s, score)]
                 if good:
-                    found.append({**p, "response": min(good, key=lambda s: s["n_tokens"])["text"].strip(), "source": "teacher"})
+                    found.append({**p, "response": usable(p, min(good, key=lambda s: s["n_tokens"]), score), "source": "teacher"})
                 elif p.get("solution"):
                     found.append({**p, "response": p["solution"].strip(), "source": "official"})
         stat[found[0]["source"] if found else "unsolved" if ok == 0 else "no clean solution"] += 1

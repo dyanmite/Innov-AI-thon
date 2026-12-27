@@ -1,6 +1,7 @@
 """The whole pipeline on Kaggle (T4 x2). Every finished step is skipped when the script is started again.
 
 python run.py baseline   untrained model on the gate, with and without thinking; also measures the speed      (~1 h, estimate)
+python run.py sample     student attempts and teacher rescue only; any GPU will do, the results are published as data
 python run.py full       sample -> teacher rescue -> pick -> train -> merge at 3 strengths -> gate -> final weights (~6 h, estimate)
 python run.py ablate     official solutions / one skin / no selection, equal sizes, same training settings        (~5 h, estimate)
 """
@@ -26,7 +27,12 @@ def say(*x):
 
 
 def sh(jobs):
-    """Run commands side by side, one GPU each when there are two; stop everything if one fails."""
+    """Run commands side by side, one GPU each, or one after the other on a single GPU; stop everything if one fails."""
+    import torch
+    if len(jobs) > 1 and torch.cuda.device_count() < 2:
+        for j in jobs:
+            sh([j])
+        return
     ps = []
     for i, (cmd, log) in enumerate(jobs):
         env = {**os.environ, "PYTHONUTF8": "1"}
@@ -81,6 +87,10 @@ def objective(txt):
 
 def attempts():
     """Student attempts on every training puzzle, then teacher attempts where the student never succeeds."""
+    os.makedirs("runs", exist_ok=True)
+    for f in glob.glob("data/attempts-*.jsonl"):             # published attempts: no need to sample again
+        if not os.path.exists(to := f"runs/{os.path.basename(f)[9:]}"):
+            shutil.copy(f, to)
     n = len(open("data/train_puzzles.jsonl", encoding="utf-8").read().splitlines())
     parts = [f"runs/student{i}.jsonl" for i in (0, 1)]
     count = lambda ps: sum(sum(1 for _ in open(p, encoding="utf-8")) for p in ps if os.path.exists(p))  # noqa: E731
@@ -112,6 +122,11 @@ def train(name, data):
     return f"runs/{name}/adapter"
 
 
+def sample():
+    print("attempt files:", attempts())
+    pick("runs/first.jsonl", glob.glob("runs/teacher*.jsonl"))
+
+
 def full():
     base = merged("a0", None, 0)
     tea = attempts()
@@ -137,7 +152,7 @@ def full():
 
 
 def ablate():
-    base, tea = merged("a0", None, 0), [p for p in glob.glob("runs/teacher*.jsonl")]
+    base, tea = merged("a0", None, 0), attempts()
     # Same number of examples for every variant, so only the KIND of data differs.
     sizes = {m: pick(f"runs/{m}.jsonl", tea, "--mode", m) for m in ("full", "gold", "oneskin", "noselect")}
     n = min(sizes.values())
@@ -156,5 +171,5 @@ def baseline():
 
 
 if __name__ == "__main__":
-    {"baseline": baseline, "full": full, "ablate": ablate}[sys.argv[1]]()
+    {"baseline": baseline, "sample": sample, "full": full, "ablate": ablate}[sys.argv[1]]()
     say("finished", sys.argv[1])

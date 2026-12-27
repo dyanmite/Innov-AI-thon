@@ -1,4 +1,4 @@
-"""Build upload/small-brain-code.zip (our code + data + the starter kit) for a private Kaggle dataset, and kaggle.ipynb."""
+"""Build upload/small-brain-code.zip (our code + data + the starter kit) for a private Kaggle dataset, kaggle.ipynb and colab.ipynb (one GPU)."""
 import json
 import os
 import zipfile
@@ -23,18 +23,45 @@ os.makedirs("/kaggle/tmp", exist_ok=True)
 subprocess.run("nvidia-smi && df -h /kaggle/working /kaggle/tmp && free -g", shell=True)"""),
     ("code", "!pip install -q vllm==0.32.0 peft==0.22.0 2>&1 | tail -5\n"
              "!python -c \"import torch, vllm, transformers, peft; print(torch.__version__, vllm.__version__, transformers.__version__, peft.__version__, torch.cuda.device_count(), 'GPUs'); assert torch.cuda.device_count() == 2\""),
-    ("code", "r = subprocess.run([sys.executable, 'run.py', STAGE], cwd=S)\n"
+    ("code", "!cd {S} && {sys.executable} run.py {STAGE}\n"
              "shutil.rmtree('/kaggle/working/code/submission/__pycache__', ignore_errors=True)\n"
-             "assert r.returncode == 0, 'see the message above; the finished steps are saved in runs/'"),
+             "assert _exit_code == 0, 'see the message above; the finished steps are saved in runs/'"),
+]
+COLAB = [
+    ("markdown", "# Many Skins, One Skeleton: sampling on Colab\nMakes the training data. Runtime -> Change runtime type -> **L4 GPU** (a T4 works but is much slower), then Runtime -> Run all. "
+                 "Allow Google Drive (results are kept there) and choose `small-brain-code.zip` when asked. Keep the tab open."),
+    ("code", 'STAGE = "sample"'),
+    ("code", """import os, subprocess, sys
+assert subprocess.run("nvidia-smi", shell=True).returncode == 0, "Runtime -> Change runtime type -> L4 GPU"
+from google.colab import drive, files
+drive.mount("/content/drive")
+S, KEEP = "/content/code/submission", "/content/drive/MyDrive/small-brain-runs"
+if not os.path.exists(S):
+    name = next(iter(files.upload()))
+    subprocess.run(["unzip", "-q", name, "-d", "/content/code"], check=True)
+os.makedirs(KEEP, exist_ok=True)
+if not os.path.lexists(f"{S}/runs"):
+    os.symlink(KEEP, f"{S}/runs")         # finished steps survive a disconnect
+os.environ['BIG'] = '/content/big'"""),
+    ("code", "!pip install -q vllm==0.32.0 peft==0.22.0 2>&1 | tail -5\n"
+             "!python -c \"import torch, vllm, transformers, peft; print(torch.__version__, vllm.__version__, transformers.__version__, peft.__version__); assert torch.cuda.is_available()\"\n"
+             "assert _exit_code == 0, 'install problem: send me the lines above'"),
+    ("code", "!cd {S} && {sys.executable} run.py {STAGE}\n"
+             "!grep -h 'vLLM unavailable' {S}/runs/console/*.txt"),
 ]
 
 
-def main():
+def notebook(path, cells):
     nb = {"nbformat": 4, "nbformat_minor": 5, "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"},
                                                            "language_info": {"name": "python"}},
           "cells": [{"cell_type": t, "id": f"c{i}", "metadata": {}, "source": s, **({"outputs": [], "execution_count": None} if t == "code" else {})}
-                    for i, (t, s) in enumerate(CELLS)]}
-    json.dump(nb, open("kaggle.ipynb", "w", encoding="utf-8"), indent=1)
+                    for i, (t, s) in enumerate(cells)]}
+    json.dump(nb, open(path, "w", encoding="utf-8"), indent=1)
+
+
+def main():
+    notebook("kaggle.ipynb", CELLS)
+    notebook("colab.ipynb", COLAB)
     os.makedirs("upload", exist_ok=True)
     with zipfile.ZipFile("upload/small-brain-code.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(os.listdir(".")):
