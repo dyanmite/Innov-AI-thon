@@ -1,0 +1,448 @@
+Official scorer (evaluate.py --details) on our gate (1,200 puzzles) and audit (200 puzzles). Kaggle, T4.
+
+# untrained
+== gate / a0: VLLM, 407 tokens per puzzle, 1047s
+OBJECTIVE: 0.2711
+  seen: 0.3450
+      arith              35/50 = 0.700
+      blood              11/50 = 0.220
+      calendar           23/50 = 0.460
+      coding             5/50 = 0.100
+      direction          9/50 = 0.180
+      scheduling         16/50 = 0.320
+      seating            19/50 = 0.380
+      series             20/50 = 0.400
+  harder: 0.1575
+      arith              17/50 = 0.340
+      blood              10/50 = 0.200
+      calendar           12/50 = 0.240
+      coding             4/50 = 0.080
+      direction          6/50 = 0.120
+      scheduling         2/50 = 0.040
+      seating            2/50 = 0.040
+      series             10/50 = 0.200
+  unseen: 0.3400
+      aiw                3/40 = 0.075
+      balance            24/40 = 0.600
+      color_cube_rotation 13/40 = 0.325
+      dice               18/40 = 0.450
+      elimination        8/40 = 0.200
+      machine            13/40 = 0.325
+      matrix             5/40 = 0.125
+      odd_one            17/40 = 0.425
+      string_manipulation 8/40 = 0.200
+      tournament         27/40 = 0.675
+
+# untrained, thinking mode
+== gate / a0-thinking: VLLM, 970 tokens per puzzle, 2706s
+OBJECTIVE: 0.1086
+  seen: 0.2175
+      arith              21/50 = 0.420
+      blood              18/50 = 0.360
+      calendar           10/50 = 0.200
+      coding             2/50 = 0.040
+      direction          10/50 = 0.200
+      scheduling         3/50 = 0.060
+      seating            1/50 = 0.020
+      series             22/50 = 0.440
+  harder: 0.0475
+      arith              12/50 = 0.240
+      blood              0/50 = 0.000
+      calendar           7/50 = 0.140
+      coding             0/50 = 0.000
+      direction          0/50 = 0.000
+      scheduling         0/50 = 0.000
+      seating            0/50 = 0.000
+      series             0/50 = 0.000
+  unseen: 0.1200
+      aiw                1/40 = 0.025
+      balance            23/40 = 0.575
+      color_cube_rotation 0/40 = 0.000
+      dice               0/40 = 0.000
+      elimination        0/40 = 0.000
+      machine            0/40 = 0.000
+      matrix             11/40 = 0.275
+      odd_one            2/40 = 0.050
+      string_manipulation 0/40 = 0.000
+      tournament         11/40 = 0.275
+
+# trained, half strength
+== gate / a0.5: VLLM, 402 tokens per puzzle, 1001s
+OBJECTIVE: 0.2891
+  seen: 0.3875
+      arith              35/50 = 0.700
+      blood              15/50 = 0.300
+      calendar           23/50 = 0.460
+      coding             8/50 = 0.160
+      direction          12/50 = 0.240
+      scheduling         18/50 = 0.360
+      seating            20/50 = 0.400
+      series             24/50 = 0.480
+  harder: 0.1625
+      arith              17/50 = 0.340
+      blood              9/50 = 0.180
+      calendar           9/50 = 0.180
+      coding             7/50 = 0.140
+      direction          6/50 = 0.120
+      scheduling         2/50 = 0.040
+      seating            6/50 = 0.120
+      series             9/50 = 0.180
+  unseen: 0.3575
+      aiw                4/40 = 0.100
+      balance            24/40 = 0.600
+      color_cube_rotation 16/40 = 0.400
+      dice               17/40 = 0.425
+      elimination        10/40 = 0.250
+      machine            16/40 = 0.400
+      matrix             4/40 = 0.100
+      odd_one            16/40 = 0.400
+      string_manipulation 9/40 = 0.225
+      tournament         27/40 = 0.675
+
+# trained, full strength (submitted model, one answer)
+== gate / a1: VLLM, 362 tokens per puzzle, 866s
+OBJECTIVE: 0.2997
+  seen: 0.4000
+      arith              33/50 = 0.660
+      blood              22/50 = 0.440
+      calendar           19/50 = 0.380
+      coding             9/50 = 0.180
+      direction          16/50 = 0.320
+      scheduling         11/50 = 0.220
+      seating            23/50 = 0.460
+      series             27/50 = 0.540
+  harder: 0.1650
+      arith              18/50 = 0.360
+      blood              7/50 = 0.140
+      calendar           12/50 = 0.240
+      coding             8/50 = 0.160
+      direction          5/50 = 0.100
+      scheduling         2/50 = 0.040
+      seating            5/50 = 0.100
+      series             9/50 = 0.180
+  unseen: 0.3775
+      aiw                6/40 = 0.150
+      balance            31/40 = 0.775
+      color_cube_rotation 14/40 = 0.350
+      dice               15/40 = 0.375
+      elimination        10/40 = 0.250
+      machine            14/40 = 0.350
+      matrix             8/40 = 0.200
+      odd_one            18/40 = 0.450
+      string_manipulation 10/40 = 0.250
+      tournament         25/40 = 0.625
+
+# strength 1.5
+== gate / a1.5: VLLM, 758 tokens per puzzle, 2056s
+OBJECTIVE: 0.1039
+  seen: 0.0825
+      arith              17/50 = 0.340
+      blood              1/50 = 0.020
+      calendar           7/50 = 0.140
+      coding             0/50 = 0.000
+      direction          2/50 = 0.040
+      scheduling         2/50 = 0.040
+      seating            0/50 = 0.000
+      series             4/50 = 0.080
+  harder: 0.0575
+      arith              16/50 = 0.320
+      blood              1/50 = 0.020
+      calendar           2/50 = 0.040
+      coding             1/50 = 0.020
+      direction          2/50 = 0.040
+      scheduling         1/50 = 0.020
+      seating            0/50 = 0.000
+      series             0/50 = 0.000
+  unseen: 0.1925
+      aiw                6/40 = 0.150
+      balance            25/40 = 0.625
+      color_cube_rotation 3/40 = 0.075
+      dice               6/40 = 0.150
+      elimination        5/40 = 0.125
+      machine            1/40 = 0.025
+      matrix             0/40 = 0.000
+      odd_one            10/40 = 0.250
+      string_manipulation 2/40 = 0.050
+      tournament         19/40 = 0.475
+
+# 4 epochs
+== gate / e4: VLLM, 360 tokens per puzzle, 862s
+OBJECTIVE: 0.3173
+  seen: 0.4375
+      arith              34/50 = 0.680
+      blood              29/50 = 0.580
+      calendar           20/50 = 0.400
+      coding             11/50 = 0.220
+      direction          16/50 = 0.320
+      scheduling         19/50 = 0.380
+      seating            22/50 = 0.440
+      series             24/50 = 0.480
+  harder: 0.2000
+      arith              19/50 = 0.380
+      blood              10/50 = 0.200
+      calendar           14/50 = 0.280
+      coding             9/50 = 0.180
+      direction          8/50 = 0.160
+      scheduling         0/50 = 0.000
+      seating            5/50 = 0.100
+      series             15/50 = 0.300
+  unseen: 0.3525
+      aiw                3/40 = 0.075
+      balance            26/40 = 0.650
+      color_cube_rotation 13/40 = 0.325
+      dice               13/40 = 0.325
+      elimination        8/40 = 0.200
+      machine            14/40 = 0.350
+      matrix             7/40 = 0.175
+      odd_one            20/40 = 0.500
+      string_manipulation 10/40 = 0.250
+      tournament         27/40 = 0.675
+
+# untrained with voting
+== gate / a0-voted: VLLM, 1841 tokens per puzzle, 4204s
+OBJECTIVE: 0.3213
+  seen: 0.4250
+      arith              36/50 = 0.720
+      blood              12/50 = 0.240
+      calendar           23/50 = 0.460
+      coding             8/50 = 0.160
+      direction          13/50 = 0.260
+      scheduling         27/50 = 0.540
+      seating            27/50 = 0.540
+      series             24/50 = 0.480
+  harder: 0.1925
+      arith              17/50 = 0.340
+      blood              7/50 = 0.140
+      calendar           12/50 = 0.240
+      coding             10/50 = 0.200
+      direction          8/50 = 0.160
+      scheduling         3/50 = 0.060
+      seating            10/50 = 0.200
+      series             10/50 = 0.200
+  unseen: 0.3825
+      aiw                3/40 = 0.075
+      balance            26/40 = 0.650
+      color_cube_rotation 14/40 = 0.350
+      dice               21/40 = 0.525
+      elimination        9/40 = 0.225
+      machine            14/40 = 0.350
+      matrix             5/40 = 0.125
+      odd_one            20/40 = 0.500
+      string_manipulation 8/40 = 0.200
+      tournament         33/40 = 0.825
+
+# SUBMISSION: submitted model with voting
+== gate / final-voted: VLLM, 1796 tokens per puzzle, 3943s
+OBJECTIVE: 0.3506
+  seen: 0.4750
+      arith              34/50 = 0.680
+      blood              26/50 = 0.520
+      calendar           23/50 = 0.460
+      coding             10/50 = 0.200
+      direction          18/50 = 0.360
+      scheduling         21/50 = 0.420
+      seating            27/50 = 0.540
+      series             31/50 = 0.620
+  harder: 0.2100
+      arith              18/50 = 0.360
+      blood              7/50 = 0.140
+      calendar           10/50 = 0.200
+      coding             10/50 = 0.200
+      direction          5/50 = 0.100
+      scheduling         3/50 = 0.060
+      seating            16/50 = 0.320
+      series             15/50 = 0.300
+  unseen: 0.4100
+      aiw                5/40 = 0.125
+      balance            33/40 = 0.825
+      color_cube_rotation 15/40 = 0.375
+      dice               17/40 = 0.425
+      elimination        11/40 = 0.275
+      machine            17/40 = 0.425
+      matrix             7/40 = 0.175
+      odd_one            18/40 = 0.450
+      string_manipulation 11/40 = 0.275
+      tournament         30/40 = 0.750
+
+# 4 epochs with voting
+== gate / e4-voted: VLLM, 1920 tokens per puzzle, 4142s
+OBJECTIVE: 0.3540
+  seen: 0.4700
+      arith              35/50 = 0.700
+      blood              29/50 = 0.580
+      calendar           21/50 = 0.420
+      coding             7/50 = 0.140
+      direction          17/50 = 0.340
+      scheduling         23/50 = 0.460
+      seating            27/50 = 0.540
+      series             29/50 = 0.580
+  harder: 0.2175
+      arith              19/50 = 0.380
+      blood              13/50 = 0.260
+      calendar           14/50 = 0.280
+      coding             9/50 = 0.180
+      direction          6/50 = 0.120
+      scheduling         2/50 = 0.040
+      seating            9/50 = 0.180
+      series             15/50 = 0.300
+  unseen: 0.4125
+      aiw                2/40 = 0.050
+      balance            27/40 = 0.675
+      color_cube_rotation 14/40 = 0.350
+      dice               14/40 = 0.350
+      elimination        8/40 = 0.200
+      machine            21/40 = 0.525
+      matrix             8/40 = 0.200
+      odd_one            27/40 = 0.675
+      string_manipulation 12/40 = 0.300
+      tournament         32/40 = 0.800
+
+# ablation: full method
+== gate / abl-full: VLLM, 410 tokens per puzzle, 1054s
+OBJECTIVE: 0.2904
+  seen: 0.3775
+      arith              33/50 = 0.660
+      blood              13/50 = 0.260
+      calendar           16/50 = 0.320
+      coding             7/50 = 0.140
+      direction          10/50 = 0.200
+      scheduling         23/50 = 0.460
+      seating            23/50 = 0.460
+      series             26/50 = 0.520
+  harder: 0.1775
+      arith              20/50 = 0.400
+      blood              6/50 = 0.120
+      calendar           13/50 = 0.260
+      coding             7/50 = 0.140
+      direction          8/50 = 0.160
+      scheduling         4/50 = 0.080
+      seating            3/50 = 0.060
+      series             10/50 = 0.200
+  unseen: 0.3450
+      aiw                4/40 = 0.100
+      balance            27/40 = 0.675
+      color_cube_rotation 15/40 = 0.375
+      dice               17/40 = 0.425
+      elimination        8/40 = 0.200
+      machine            14/40 = 0.350
+      matrix             6/40 = 0.150
+      odd_one            16/40 = 0.400
+      string_manipulation 6/40 = 0.150
+      tournament         25/40 = 0.625
+
+# ablation: official solutions
+== gate / abl-gold: VLLM, 236 tokens per puzzle, 648s
+OBJECTIVE: 0.1960
+  seen: 0.4125
+      arith              28/50 = 0.560
+      blood              27/50 = 0.540
+      calendar           17/50 = 0.340
+      coding             9/50 = 0.180
+      direction          26/50 = 0.520
+      scheduling         11/50 = 0.220
+      seating            16/50 = 0.320
+      series             31/50 = 0.620
+  harder: 0.1125
+      arith              8/50 = 0.160
+      blood              5/50 = 0.100
+      calendar           3/50 = 0.060
+      coding             7/50 = 0.140
+      direction          6/50 = 0.120
+      scheduling         3/50 = 0.060
+      seating            8/50 = 0.160
+      series             5/50 = 0.100
+  unseen: 0.1700
+      aiw                5/40 = 0.125
+      balance            17/40 = 0.425
+      color_cube_rotation 6/40 = 0.150
+      dice               9/40 = 0.225
+      elimination        7/40 = 0.175
+      machine            9/40 = 0.225
+      matrix             1/40 = 0.025
+      odd_one            9/40 = 0.225
+      string_manipulation 4/40 = 0.100
+      tournament         1/40 = 0.025
+
+# ablation: one story per skeleton
+== gate / abl-oneskin: VLLM, 407 tokens per puzzle, 1030s
+OBJECTIVE: 0.2981
+  seen: 0.4025
+      arith              37/50 = 0.740
+      blood              20/50 = 0.400
+      calendar           17/50 = 0.340
+      coding             11/50 = 0.220
+      direction          10/50 = 0.200
+      scheduling         14/50 = 0.280
+      seating            24/50 = 0.480
+      series             28/50 = 0.560
+  harder: 0.1750
+      arith              19/50 = 0.380
+      blood              6/50 = 0.120
+      calendar           11/50 = 0.220
+      coding             8/50 = 0.160
+      direction          11/50 = 0.220
+      scheduling         1/50 = 0.020
+      seating            6/50 = 0.120
+      series             8/50 = 0.160
+  unseen: 0.3550
+      aiw                5/40 = 0.125
+      balance            24/40 = 0.600
+      color_cube_rotation 15/40 = 0.375
+      dice               14/40 = 0.350
+      elimination        6/40 = 0.150
+      machine            15/40 = 0.375
+      matrix             7/40 = 0.175
+      odd_one            16/40 = 0.400
+      string_manipulation 7/40 = 0.175
+      tournament         33/40 = 0.825
+
+# ablation: no pass-rate selection
+== gate / abl-noselect: VLLM, 427 tokens per puzzle, 1076s
+OBJECTIVE: 0.2952
+  seen: 0.3700
+      arith              33/50 = 0.660
+      blood              11/50 = 0.220
+      calendar           21/50 = 0.420
+      coding             7/50 = 0.140
+      direction          10/50 = 0.200
+      scheduling         16/50 = 0.320
+      seating            24/50 = 0.480
+      series             26/50 = 0.520
+  harder: 0.1825
+      arith              20/50 = 0.400
+      blood              5/50 = 0.100
+      calendar           7/50 = 0.140
+      coding             6/50 = 0.120
+      direction          11/50 = 0.220
+      scheduling         3/50 = 0.060
+      seating            9/50 = 0.180
+      series             12/50 = 0.240
+  unseen: 0.3575
+      aiw                4/40 = 0.100
+      balance            24/40 = 0.600
+      color_cube_rotation 14/40 = 0.350
+      dice               17/40 = 0.425
+      elimination        12/40 = 0.300
+      machine            15/40 = 0.375
+      matrix             7/40 = 0.175
+      odd_one            16/40 = 0.400
+      string_manipulation 4/40 = 0.100
+      tournament         30/40 = 0.750
+
+# untrained
+== audit / a0: VLLM, 226 tokens per puzzle, 142s
+OBJECTIVE: 0.2850
+  audit: 0.2850
+      clock_mirror       9/50 = 0.180
+      count_bits         2/50 = 0.040
+      lights             19/50 = 0.380
+      time_intervals     27/50 = 0.540
+
+# submitted model, one answer
+== audit / final: VLLM, 279 tokens per puzzle, 156s
+OBJECTIVE: 0.3300
+  audit: 0.3300
+      clock_mirror       5/50 = 0.100
+      count_bits         3/50 = 0.060
+      lights             22/50 = 0.440
+      time_intervals     36/50 = 0.720

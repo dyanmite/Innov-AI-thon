@@ -2,8 +2,9 @@
 
 python run.py baseline   untrained model on the gate, with and without thinking; also measures the speed      (~1 h, estimate)
 python run.py sample     student attempts and teacher rescue only; any GPU will do, the results are published as data
-python run.py full       sample -> teacher rescue -> pick -> train -> merge at 3 strengths -> gate -> final weights (~6 h, estimate)
-python run.py ablate     official solutions / one skin / no selection, equal sizes, same training settings        (~5 h, estimate)
+python run.py full       pick -> train -> merge at 3 strengths -> gate -> final weights                             (2.7 h, measured)
+python run.py ablate     after full: official solutions / one skin / no selection at equal sizes, the untrained model with voting,
+                         and two stronger trainings (strength 1.5, 4 epochs)                                        (5.7 h, measured)
 """
 import glob
 import json
@@ -114,11 +115,11 @@ def pick(out, teacher, *extra):
     return sum(1 for _ in open(out, encoding="utf-8"))
 
 
-def train(name, data):
+def train(name, data, *extra):
     if not os.path.exists(f"runs/{name}/logs/run_summary.json"):
         import torch
         g = max(1, torch.cuda.device_count())
-        sh([(["-m", "torch.distributed.run", "--nproc_per_node", g, "train_sft.py", "--model", model(STUDENT), "--train", data, "--out", f"runs/{name}"], f"train-{name}")])
+        sh([(["-m", "torch.distributed.run", "--nproc_per_node", g, "train_sft.py", "--model", model(STUDENT), "--train", data, "--out", f"runs/{name}", *extra], f"train-{name}")])
     return f"runs/{name}/adapter"
 
 
@@ -152,17 +153,26 @@ def full():
 
 
 def ablate():
+    assert os.path.exists("runs/gate/a1/score.txt") and os.path.exists("runs/sft/adapter"), "attach the output of the full run first"
     base, tea = merged("a0", None, 0), attempts()
     # Same number of examples for every variant, so only the KIND of data differs.
     sizes = {m: pick(f"runs/{m}.jsonl", tea, "--mode", m) for m in ("full", "gold", "oneskin", "noselect")}
     n = min(sizes.values())
     say("examples per variant:", n)
-    dirs = {"a0": (base, [])}
+    dirs = {}
     for m in sizes:
         pick(f"runs/{m}-eq.jsonl", tea, "--mode", m, "--n", n)
         dirs[f"abl-{m}"] = (merged(f"abl-{m}", train(f"abl-{m}", f"runs/{m}-eq.jsonl"), 1), [])
-        judge({f"abl-{m}": dirs[f"abl-{m}"]})
     judge(dirs)
+    # Would stronger training help? Only a candidate that beats the submitted model without voting gets a voted run.
+    cand = {"a1.5": merged("a1.5", "runs/sft/adapter", 1.5), "e4": merged("e4", train("sft-e4", "runs/sft.jsonl", "--epochs", 4), 1)}
+    scores = {n: objective(t) for n, t in judge({n: (d, []) for n, d in {"a0": base, "a1": None, **cand}.items()}).items()}
+    say("gate objective without voting:", scores)
+    best = max(cand, key=scores.get)
+    voted = {"a0-voted": (base, [])}                         # how much of the gain is voting alone?
+    if scores[best] > scores["a1"]:
+        voted[f"{best}-voted"] = (cand[best], [])
+    judge(voted, votes=7)
 
 
 def baseline():

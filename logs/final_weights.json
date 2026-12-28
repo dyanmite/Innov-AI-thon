@@ -1,0 +1,21 @@
+{
+ "chosen": "a1",
+ "gate_objective": {
+  "a0": 0.2711,
+  "a0.5": 0.2891,
+  "a1": 0.2997
+ },
+ "student": [
+  "Qwen/Qwen3-1.7B",
+  "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+ ],
+ "teacher": [
+  "Qwen/Qwen3-4B",
+  "1cfa9a7208912126459214e8b04321603b3df60c"
+ ],
+ "weight_sha256": {
+  "weights/base/model.safetensors": "109bcd663ea1fc166c7553ff22333031afbbfc1fe2358ccd09e78099ef732e7d"
+ },
+ "n_params": 1720574976,
+ "pipeline_minutes_this_session": 160
+}
